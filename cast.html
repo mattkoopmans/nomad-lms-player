@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nomad — Now Playing Display</title>
+  <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #10141a; color: #f4f6fa;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .backdrop {
+      position: fixed; inset: -40px;
+      background-size: cover; background-position: center;
+      filter: blur(48px) brightness(0.32) saturate(1.25);
+      transform: scale(1.1);
+      transition: background-image 0.8s ease;
+    }
+    .scrim {
+      position: fixed; inset: 0;
+      background: linear-gradient(110deg, rgba(10,14,20,0.45), rgba(10,14,20,0.82));
+    }
+    .stage {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: min(46vh, 42vw) 1fr;
+      align-items: center; gap: 5vw;
+      height: 100vh; padding: 7vh 7vw;
+    }
+    .cover {
+      width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 20px; overflow: hidden;
+      background: #1f2630;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover .note { font-size: 9vw; opacity: 0.35; }
+    .meta { display: flex; flex-direction: column; gap: 1.8vh; min-width: 0; }
+    .badge {
+      display: inline-flex; align-self: flex-start; align-items: center; gap: 0.8vw;
+      padding: 0.9vh 1.6vw; border-radius: 999px;
+      background: rgba(138, 180, 248, 0.16); color: #9ec5fe;
+      font-size: 1.9vh; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .title {
+      font-size: clamp(32px, 5.4vh, 72px); font-weight: 700; line-height: 1.12;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .artist {
+      font-size: clamp(22px, 3.4vh, 46px); color: rgba(244,246,250,0.88);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .album {
+      font-size: clamp(18px, 2.5vh, 34px); color: rgba(210,218,230,0.72);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .progress-wrap { margin-top: 2vh; display: flex; flex-direction: column; gap: 1vh; }
+    .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.18); overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: #9ec5fe; border-radius: 3px; transition: width 0.25s linear; }
+    .times {
+      display: flex; justify-content: space-between;
+      font-size: 2vh; color: rgba(210,218,230,0.68); font-variant-numeric: tabular-nums;
+    }
+    .brand {
+      position: fixed; right: 4vw; bottom: 3.5vh; z-index: 2;
+      font-size: 1.9vh; font-weight: 700; letter-spacing: 0.24em;
+      color: rgba(255,255,255,0.38);
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="scrim"></div>
+  <main class="stage">
+    <div class="cover" id="cover"><span class="note">♪</span></div>
+    <section class="meta">
+      <div class="badge" id="badge">NOMAD DISPLAY</div>
+      <h1 class="title" id="title">Ready to display</h1>
+      <div class="artist" id="artist">Waiting for Squeezebox player…</div>
+      <div class="album" id="album"></div>
+      <div class="progress-wrap" id="progressWrap" style="display:none">
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <div class="times">
+          <span id="elapsed">0:00</span>
+          <span id="queuePos"></span>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="brand">NOMAD</div>
+  <script>
+    const NS = "urn:x-cast:com.nomadplayer.lyrion.display";
+    const els = {
+      backdrop: document.getElementById("backdrop"),
+      cover: document.getElementById("cover"),
+      badge: document.getElementById("badge"),
+      title: document.getElementById("title"),
+      artist: document.getElementById("artist"),
+      album: document.getElementById("album"),
+      progressWrap: document.getElementById("progressWrap"),
+      fill: document.getElementById("fill"),
+      elapsed: document.getElementById("elapsed"),
+      queuePos: document.getElementById("queuePos"),
+      duration: document.getElementById("duration"),
+    };
+    let state = { isPlaying: false, positionMs: 0, durationMs: 0, updatedAt: Date.now(), artworkUrl: "" };
+    function fmt(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+    function render(data) {
+      state = { ...data, updatedAt: Date.now() };
+      const mode = data.isPlaying ? "NOW PLAYING" : "PAUSED";
+      els.badge.textContent = data.playerName ? `${mode} · ${data.playerName}` : mode;
+      els.title.textContent = data.title || "Nothing playing";
+      els.artist.textContent = data.artist || "";
+      els.album.textContent = data.album || "";
+      els.queuePos.textContent = data.queuePosition || "";
+      if (data.artworkUrl) {
+        els.backdrop.style.backgroundImage = `url("${data.artworkUrl}")`;
+        els.cover.innerHTML = `<img src="${data.artworkUrl}" alt="" />`;
+      } else {
+        els.backdrop.style.backgroundImage = "none";
+        els.cover.innerHTML = `<span class="note">♪</span>`;
+      }
+      els.progressWrap.style.display = data.durationMs > 0 ? "flex" : "none";
+      tick();
+    }
+    function tick() {
+      if (!state.durationMs) return;
+      const elapsed = state.isPlaying
+        ? Math.min(state.durationMs, state.positionMs + (Date.now() - state.updatedAt))
+        : state.positionMs;
+      els.elapsed.textContent = fmt(elapsed);
+      els.duration.textContent = fmt(state.durationMs);
+      els.fill.style.width = `${Math.min(100, (elapsed / state.durationMs) * 100)}%`;
+    }
+    setInterval(tick, 500);
+    if (window.cast && cast.framework) {
+      const ctx = cast.framework.CastReceiverContext.getInstance();
+      ctx.addCustomMessageListener(NS, (event) => {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data && data.type === "NOW_PLAYING") render(data);
+      });
+      const options = new cast.framework.CastReceiverOptions();
+      options.disableIdleTimeout = true;
+      ctx.start(options);
+    }
+  </script>
+</body>
+</html>

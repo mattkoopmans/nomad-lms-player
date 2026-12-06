@@ -27,6 +27,10 @@ a { overflow-wrap: anywhere; }
 .table { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; margin: 1em 0; background: var(--card); }
 th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.screens { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.4em 0; }
+.screen { margin: 0; width: 210px; max-width: 100%; text-align: center; }
+.screen img { width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.screen figcaption { margin-top: 8px; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
 footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
 </style>
 </head>
@@ -34,15 +38,21 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line);
 <main>
 <header><a href="index.html">Nomad LMS Player</a><a href="manual.html">Manual</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></header>
 <h1>Nomad LMS Player</h1>
-<p>An Android player for your own Lyrion Music Server (LMS) that keeps playing through mobile-data dropouts,
-with downloads for flights and roaming, Android Auto, and a turntable, CD player or cassette deck on screen.</p>
+<p>An Android player and home remote for your own Lyrion Music Server (LMS) that keeps playing through mobile-data dropouts,
+with remote control of your other Home Squeeze players, a turntable, CD player or cassette deck on screen, Android Auto,
+and Nomad Pro for remote servers, downloads &amp; offline mode, ListenBrainz reporting, and Chromecast TV Now Playing display.</p>
+<div class="screens">
+<figure class="screen"><img src="images/home.jpg" alt="Home screen" loading="lazy" /><figcaption>Home &amp; library</figcaption></figure>
+<figure class="screen"><img src="images/nowplaying_vinyl.jpg" alt="Vinyl Now Playing" loading="lazy" /><figcaption>Vinyl Now Playing</figcaption></figure>
+<figure class="screen"><img src="images/remote_control.jpg" alt="Remote control for Home Squeeze players" loading="lazy" /><figcaption>Remote control &amp; Cast TV</figcaption></figure>
+</div>
 <ul>
 <li><a href="manual.html">User manual</a></li>
 <li><a href="privacy.html">Privacy policy</a></li>
 <li><a href="terms.html">Terms of use</a></li>
 <li>Support: <a href="mailto:nomad@aurelian-group.com">nomad@aurelian-group.com</a></li>
 </ul>
-<p>Nomad is not affiliated with or endorsed by the Lyrion project, Logitech, Tidal, Last.fm or Google.</p>
+<p>Nomad is not affiliated with or endorsed by the Lyrion project, Logitech, Tidal, ListenBrainz or Google.</p>
 <footer>© 2026 Aurelian Group Pty Ltd · <a href="mailto:nomad@aurelian-group.com">nomad@aurelian-group.com</a></footer>
 </main>
 </body>
