@@ -29,7 +29,9 @@ table { border-collapse: collapse; width: 100%; margin: 1em 0; background: var(-
 th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 .screens { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1.4em 0; }
 .screen { margin: 0; width: 210px; max-width: 100%; text-align: center; }
+.screen.wide { width: 332px; max-width: 100%; }
 .screen img { width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
+.screen.wide img { border-radius: 12px; }
 .screen figcaption { margin-top: 8px; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
 footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
 </style>
@@ -45,6 +47,10 @@ and Nomad Pro for remote servers, downloads &amp; offline mode, ListenBrainz rep
 <figure class="screen"><img src="images/home.jpg" alt="Home screen" loading="lazy" /><figcaption>Home &amp; library</figcaption></figure>
 <figure class="screen"><img src="images/nowplaying_vinyl.jpg" alt="Vinyl Now Playing" loading="lazy" /><figcaption>Vinyl Now Playing</figcaption></figure>
 <figure class="screen"><img src="images/remote_control.jpg" alt="Remote control for Home Squeeze players" loading="lazy" /><figcaption>Remote control &amp; Cast TV</figcaption></figure>
+</div>
+<div class="screens">
+<figure class="screen wide"><img src="images/tv_vinyl.jpg" alt="Chromecast TV display — Vinyl over artist backdrop" loading="lazy" /><figcaption>Chromecast TV display — Vinyl &amp; artist backdrop</figcaption></figure>
+<figure class="screen wide"><img src="images/tv_cd.jpg" alt="Chromecast TV display — CD player deck" loading="lazy" /><figcaption>Chromecast TV display — CD player deck</figcaption></figure>
 </div>
 <ul>
 <li><a href="manual.html">User manual</a></li>
